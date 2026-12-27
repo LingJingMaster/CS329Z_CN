@@ -25,6 +25,8 @@
 
 ### 规格说明与评测合二为一
 
+![传统演绎式软件工程生命周期与智能体时代归纳式（目标—评测—实验—优化）开发生命周期的范式对比](images/lecture-10/p22.webp)
+
 在 Agent 时代：
 
 1. **模型**（Models）从海量数据与奖励信号中训练而来；
@@ -49,6 +51,8 @@
 **Terminal-Bench** 自 2025 年 1 月提交首行代码（恰逢同年 2 月 Claude Code 发布）以来，已发展为涵盖 64+ 模型卡片、171 位任务贡献者、超 1,000 名 GitHub 参与者与 **700 万次以上基准运行**（Benchmark Runs）的开源评测生态。
 
 ### 典型案例：从二维图纸构建三维 CAD 模型
+
+![Terminal-Bench 典型任务示例：依据二维工程视图构建三维 STEP 模型，并结合 Dockerfile 与几何物理属性断言进行客观验证](images/lecture-10/p38.webp)
 
 终端基准并不局限于简单的脚本修改。Terminal-Bench 中的一道跨学科任务要求**根据二维工程视图构建三维 CAD 模型**：
 
@@ -90,6 +94,8 @@
 - **Harbor**（`harborframework.com`）：底层的**评测驱动开发基础设施**（Evaluation Harness & Tooling），回答“如何构建、并行运行、隔离验证并管理成千上万个自定义评测基准”。
 
 ### 评测工程七个标准术语
+
+![单轮问答评测与智能体多步交互评测的架构对比（涵盖环境状态、轨迹记录与评分逻辑）](images/lecture-10/p41.webp)
 
 参照 Anthropic 与 Harbor 术语体系，评测工程明确区分七个核心概念：
 
@@ -160,6 +166,8 @@ my-task/
 
 ### 跨信任域环境隔离
 
+![跨信任域环境隔离示意图：将 Agent 执行环境与挂载测试脚本的验证器环境物理分离以防止奖励作弊](images/lecture-10/p51.webp)
+
 若把 `tests/test.sh` 与 `solution/solve.sh` 留在 Agent 同一容器中，Agent 遇到难题时可能直接 `find / -name "*test*"` 或 `cat /tests/test.sh` 偷看答案，甚至将 `test.sh` 改为 `exit 0`，即典型的**奖励篡改**（Reward Hacking）。
 
 Harbor 通过**跨信任域隔离**（Environment Isolation）从物理层杜绝此类作弊：
@@ -182,6 +190,8 @@ Harbor 通过**跨信任域隔离**（Environment Isolation）从物理层杜绝
 
 ### 评测与采样基础设施的四项要求
 
+![Harbor 并发采样与评测基础设施架构：统一调度任务、模型、智能体与沙箱环境，支撑评测、优化与任务质检](images/lecture-10/p57.webp)
+
 支撑大规模研发与强化学习采样的 Eval & Rollout Infra 需具备四项特性：
 
 1. **高可靠与容错**（Reliable & Fault Tolerant）：能区分“Agent 能力不足导致的失败”与“主机断网、容器崩溃或 API 限流导致的基础设施故障”；
@@ -190,6 +200,8 @@ Harbor 通过**跨信任域隔离**（Environment Isolation）从物理层杜绝
 4. **跨平台可移植**（Portable）：同一套任务既能在本地 Docker 运行，也能调度到云端集群，统一服务于离线测试（Test）、强化学习采样（Train）与生产监控（Prod）。
 
 ### 六层任务质量审查（Multi-layer Task QA）
+
+![Terminal-Bench 六层任务质量审查流水线：从静态检查、规格评审、Oracle 与作弊代理测试到前沿模型试跑与轨迹复盘](images/lecture-10/p59.webp)
 
 任务本身也是软件，合入 Terminal-Bench 前需通过六层审查流水线：
 
@@ -206,6 +218,8 @@ Harbor 通过**跨信任域隔离**（Environment Isolation）从物理层杜绝
 
 ### 基准的持续集成（Continuous Benchmarks）
 
+![基准持续集成（CI/CD）闭环：基于 GitHub、Harbor 与社区运行反馈持续修复漏洞并发布演进版本](images/lecture-10/p60.webp)
+
 许多学术基准论文发表后便停止维护，很快因依赖失效或漏洞而失去参考价值。工程级基准需要像开源软件一样建立 **CI/CD 演进机制**：随社区大规模运行持续收集抖动（Flakiness）、新型合法解法暴露出的假阴性以及新式作弊漏洞，持续修复发版。
 
 ### 基准语义化版本控制（`x.y.z`）
@@ -219,6 +233,8 @@ Harbor 通过**跨信任域隔离**（Environment Isolation）从物理层杜绝
 | **Patch**（补丁版本） | $(x, y, z+1)$ | 既不影响 Agent 行为也不改变评分结果（更新 README、修 `solve.sh` 偶发问题、锁死浮动镜像版本、改无歧义拼写错误） | **直接复用**（`Reuse`）：沿用已有评测成绩 |
 
 为支撑版本演进与科学审计，排行榜每一条成绩都应附带**完整原始凭证**（Full Receipts for Every Row）——公开每次 Trial 的完整轨迹（Trajectory）、容器日志（Logs）、最终产出（Artifacts）与逐项得分（Rewards），确保任何人均可核查与重评。
+
+![Terminal-Bench 排行榜与单次 Trial 完整原始凭证（轨迹、容器日志、产物与奖励记录）可视化审计界面](images/lecture-10/p62.webp)
 
 ---
 

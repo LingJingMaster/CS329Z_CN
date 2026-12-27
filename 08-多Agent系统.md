@@ -10,7 +10,7 @@
 
 沿着课程的系统复杂度光谱——**单个模型**（Model）$\to$ **固定工作流**（Workflow）$\to$ **单智能体**（Single Agent，如实现单个特性）$\to$ **多智能体系统**（Multi-Agent System，如维护大型软件仓库）——多智能体系统位于最右端。
 
-**多智能体系统（MAS）**是由多个围绕共同目标协同工作的 Agent 组成的集合。要让多 Agent 有效协同，需要同时设计好三个维度：
+**多智能体系统**（MAS）是由多个围绕共同目标协同工作的 Agent 组成的集合。要让多 Agent 有效协同，需要同时设计好三个维度：
 
 1. **编排拓扑**（Orchestration）：谁来分派任务、按什么结构组织团队；
 2. **通信机制**（Communication）：Agent 之间通过什么通道、以什么格式交换消息与产物；
@@ -39,6 +39,8 @@
 
 Kim et al.（2025/2026）在 *Towards a Science of Scaling Agent Systems* 中通过控制变量实验发现：**在许多依赖连续上下文推理的任务上，同等算力预算下，单智能体系统（SAS）的表现明显优于多智能体系统**。
 
+![Towards a Science of Scaling Agent Systems 实证曲线：单智能体（SAS）与多种多智能体架构随模型能力演进的性能对比](images/lecture-08/p13.webp)
+
 据此可得出清晰的系统选型准则：
 
 | 优先使用单智能体系统（SAS） | 值得尝试多智能体系统（MAS） |
@@ -64,6 +66,8 @@ Kim et al.（2025/2026）在 *Towards a Science of Scaling Agent Systems* 中通
 
 在 Token 消耗与计算成本上，实验通常呈现递增规律：**单智能体（Single Agent）$<$ 中心化编排（Orchestrated）$<$ 去中心化蜂群（Swarms）**。
 
+![单智能体与四种核心多智能体编排拓扑（Independent、Decentralized、Centralized、Hybrid）的交互结构与复杂度对比](images/lecture-08/p22.webp)
+
 ### DyLAN：动态组队与早停
 
 固定规模的庞大团队既耗费成本又容易互相干扰。**DyLAN**（Dynamic LLM-Powered Agent Network, Liu et al., 2023）将多轮多 Agent 交互建模为多层前馈网络，实现按任务动态选队与提前终止：
@@ -71,6 +75,8 @@ Kim et al.（2025/2026）在 *Towards a Science of Scaling Agent Systems* 中通
 1. **前向传播与互评**（Forward Pass & Peer Rating）：每步各 Agent 生成方案，并对上一轮同伴的回答做实用性打分（Utility Scoring）；
 2. **反向贡献归因**（Backward Credit Assignment）：在训练/探测阶段，从最终正确共识出发沿交互图反向传播权重，算出各角色的**智能体重要性得分**（Agent Importance Scores），筛出真正有贡献的核心成员；
 3. **推理时动态剪枝与早停**（Dynamic Pruning & Early Stopping）：执行新任务时实时剔除低效 Agent，且一旦有 **$2/3$ 以上 Agent 达成一致答案便立即早停**（Early Stop），以更少 API 调用取得更高决策准确率。
+
+![DyLAN 动态智能体网络两阶段框架：基于贡献归因的团队优选（Team Optimization）与动态推理求解](images/lecture-08/p25.webp)
 
 ---
 
@@ -123,6 +129,8 @@ Kim et al.（2025/2026）在 *Towards a Science of Scaling Agent Systems* 中通
 3. **流式进度通知与双向协商**：长任务执行期间，服务端经 Server-Sent Events（SSE）实时推送进度，缺失信息时可与客户端多轮追问；
 4. **交付物归档**（Artifacts）：完成后将生成的文档、代码或结构化数据封装为标准 `Artifact` 返回。
 
+![Google A2A（Agent2Agent）通信协议流程：Agent Card 发现、任务派发、流式推送、多轮交互与 Artifact 交付](images/lecture-08/p48.webp)
+
 ---
 
 ## 4. 协调基础设施：账本、共享记忆与工作区隔离
@@ -135,6 +143,8 @@ Kim et al.（2025/2026）在 *Towards a Science of Scaling Agent Systems* 中通
 2. **当前计划与分工**（Plan & Assignments）：拆解出的子步骤及每步指派的 Worker；
 3. **执行进度与依赖**（Progress & Dependencies）：已完成步骤与当前阻塞点（Blocker）；
 4. **停滞恢复触发**（Recovery）：外层循环每步检查账本，连续数步无进展或陷入循环时清空局部卡死状态、修订计划并重新指派。
+
+![Magentic-One 双层循环协调架构：编排器维护任务账本（Task Ledger）与进度账本（Progress Ledger）驱动多专长智能体](images/lecture-08/p55.webp)
 
 ### Symphony
 
@@ -151,6 +161,8 @@ Kim et al.（2025/2026）在 *Towards a Science of Scaling Agent Systems* 中通
 3. **交互图**（Interaction Graph $\leftrightarrow$ Episodic Memory）：底层，记录具体任务中各 Agent 间的消息交互拓扑与动作轨迹。
 
 新任务到来时，系统先在 Query Graph 匹配相似历史任务，向上提取 Insight Graph 的避坑规则、向下提取 Interaction Graph 的精简示范轨迹，按角色职责分发，效果显著优于直接套用单 Agent 记忆的基线。
+
+![G-Memory 三层图记忆架构及其与反思（洞察图）、任务索引（查询图）和情景记忆（交互图）的对应关系](images/lecture-08/p59.webp)
 
 ### Git Worktree 工作区隔离与受控集成
 
@@ -186,6 +198,8 @@ Cemri et al.（2025）在 *Why Do Multi-Agent LLM Systems Fail?* 中分析了主
 
 排障时可先将失败轨迹归入三类：第 1 类改拓扑与角色定义；第 2 类补结构化交接契约与任务账本；第 3 类补强独立的确定性验证器（Verifier）。
 
+![MAST 多智能体失效分类体系：系统设计、智能体间失调与任务验证三大类共 14 种失效模式的分布](images/lecture-08/p72.webp)
+
 ### 协调诅咒与 CooperBench 实证
 
 即便底层模型单打独斗能力很强，两两协作仍常频发故障。Khatua et al.（2026）将其称为**协调诅咒**（The Curse of Coordination），归因于三点：
@@ -195,6 +209,8 @@ Cemri et al.（2025）在 *Why Do Multi-Agent LLM Systems Fail?* 中分析了主
 - **通信断裂**（Communication Breakdowns）：消息含糊、时机过晚，或夹杂大量无信息量的客套话。
 
 **CooperBench**（Khatua et al., 2026）在跨越 4 种语言、12 个真实开源库的 **600 个协作编程任务**上测试了双 Agent 同库协作开发关联特性并合并过测的表现，结果显示：**单个 Agent 独自完成两个特性（Solo）的成功率明显高于双 Agent 分工协作（Coop）**。这再次说明，缺少严密接口契约与集成验证时，盲目拆分任务只会放大集成风险。
+
+![CooperBench 实证对比：跨模型与任务难度下，单 Agent 独立开发（Solo）与双 Agent 协作（Coop）的成功率差距](images/lecture-08/p75.webp)
 
 ### 群体趋同与目标冲突
 
@@ -211,6 +227,8 @@ Carlini（2026）展示了**使用去中心化多 Agent 团队从零构建可编
 2. **Git Worktree 隔离 + 强制合并前测试**：各 Agent 在独立目录开发，必须通过测试套件才允许合并回主仓库；
 3. **职能专业化**：除实现编译特性的主力 Agent 外，还细分负责合并与去重、性能优化、精简报错信息及维护文档的专职 Agent；
 4. **面向 LLM 的测试与环境**：大幅压缩测试耗时，输出带关键词标签的精简错误日志以便用 `grep` 快速定位，避免长日志撑爆上下文；同步维护 `README.md` 与进度文档，让新启动的无状态 Agent 能迅速理解全局并接手。
+
+![去中心化 C 编译器多 Agent 工程架构：基于共享 Git 仓库、任务认领锁与容器级 Worktree 隔离的并行开发](images/lecture-08/p88.webp)
 
 ---
 

@@ -67,6 +67,8 @@ $$p_\eta(z \mid x) \propto \exp\!\left(\mathbf{d}(z)^\top \mathbf{q}(x)\right)$$
 
 训练时直接最小化目标答案的负边际对数似然 $\sum_j -\log p(y_j \mid x_j)$，无需人工标注“应该检索哪篇文档”，即可端到端微调查询编码器与生成器。
 
+![Lewis et al. (2020) 原始 RAG 端到端架构：基于 DPR 与 MIPS 检索文档潜变量并经 BART 边际化生成](images/lecture-03/p14.webp)
+
 ---
 
 ## 3. 表示、切块与组织
@@ -104,6 +106,8 @@ $$p_\eta(z \mid x) \propto \exp\!\left(\mathbf{d}(z)^\top \mathbf{q}(x)\right)$$
 
 Anthropic 提出的**上下文增强检索**（Contextual Retrieval）的做法很直接：建索引时将整篇文档与当前切块一并交给语言模型，生成一句简短的背景前缀（例如：“摘自 ACME 公司 2023 年 Q2 SEC 财报；2023 年 Q1 营收为 3.14 亿美元。”），拼接到切块开头后再做向量化与 BM25 索引。实验表明，结合 Contextual Embeddings 与 Contextual BM25 能大幅降低检索失败率。
 
+![Contextual Retrieval 预处理流水线：利用 LLM 为每个切块生成全文背景前缀并同步构建向量与词法索引](images/lecture-03/p28.webp)
+
 ### Late Chunking（晚期切块）
 
 Contextual Retrieval 需要为每个切块额外调用一次生成模型，并增加索引 Token 数。**晚期切块**（Late Chunking, Günther et al., 2024）提供了免生成前缀的替代方案——先全文编码，再按区间池化：
@@ -113,6 +117,8 @@ Contextual Retrieval 需要为每个切块额外调用一次生成模型，并�
 
 两者目标一致而路径不同：Late Chunking 在长上下文编码器的表征内部注入全文语境，无额外生成开销；Contextual Retrieval 则显式生成文本前缀，可同时增强向量检索与词法检索。
 
+![传统切块（Naive Chunking）与晚期切块（Late Chunking）对比：先全文编码再区间池化以保留跨块语境](images/lecture-03/p30.webp)
+
 ### RAPTOR
 
 当用户提出跨整篇长文档的全局问题时（例如针对《灰姑娘》全书提问“这个故事的核心主题是什么？”或“她是如何迎来美好结局的？”），单靠底层零散切块很难拼出全局脉络。**RAPTOR**（Sarthi et al., 2024）通过自底向上构建层次化摘要树来应对这类查询：
@@ -121,6 +127,8 @@ Contextual Retrieval 需要为每个切块额外调用一次生成模型，并�
 2. 对节点向量聚类（Clustering），用 LLM 为每个簇生成高层摘要；
 3. 对摘要再次编码、聚类并生成更高层摘要，递归构建至根节点；
 4. 检索时同时在所有层级中搜索——局部细节问题命中底层叶子切块，宏观主题问题命中高层聚类摘要节点。
+
+![RAPTOR 层次化树状索引架构：对底层切块递归执行向量聚类与 LLM 摘要以同时支持细粒度与全局检索](images/lecture-03/p32.webp)
 
 ### GraphRAG
 
@@ -148,6 +156,8 @@ Contextual Retrieval 需要为每个切块额外调用一次生成模型，并�
 - **贪心搜索**：查询从顶层入口节点出发，在当前层贪心地跳向距查询更近的邻居；抵达当前层局部最近点后下降一层继续精调，直至在第 $0$ 层找到 Top-$k$ 最近邻。平均仅需约 $O(\log N)$ 次跳转。
 - **构图防陷机制**：插入新节点时随机决定其最高可达层级，在每一层不仅连接最近的 $M$ 个邻居，还按启发式规则保留跨簇长距离连边，避免贪心搜索陷入局部孤岛。
 
+![HNSW 分层可导航小世界图的多层贪心搜索示意：从稀疏顶层粗粒度跃迁逐层下降至底层精调](images/lecture-03/p37.webp)
+
 ### BM25 的组成
 
 即便稠密向量检索已经很成熟，基于倒排索引（Inverted Index）的词法检索算法 **BM25**（Best Matching 25）在工程实践中依然是核心基线。
@@ -161,6 +171,8 @@ $$\text{score}(D, Q) = \sum_{i=1}^{n} \text{IDF}(q_i) \cdot \frac{f(q_i, D) \cdo
 3. **文档长度归一化**（Length Normalization，由 $b \in [0, 1]$ 控制，通常取 $0.75$）：长文档词数多，更容易偶然命中查询词。比值 $\frac{|D|}{\text{avgdl}}$ 将当前文档长度 $|D|$ 与语料库平均长度 $\text{avgdl}$ 对比：文档长于均值时分母惩罚项增大，从而拉平长短文档的评分基准。
 
 ### BM25 公式与版本差异
+
+![BM25 核心特性可视化：经典与 Lucene 变体 IDF 曲线对比（左）及不同 k1 下的词频饱和效应（右）](images/lecture-03/p42.webp)
 
 代码实现 BM25（如 HW1 第 3 题）时，需要留意 $\text{IDF}(q_i)$ 的两种常见变体：
 
@@ -210,6 +222,8 @@ DPR 效果的关键在于**负样本构造**：除复用同批次内其他问题
 
 Karpukhin et al.（2020）的实验显示，仅需约 1,000 对问答训练样本，微调后的 DPR 即可在开放域问答的 Top-$k$ 准确率上超越 BM25，并在 Natural Questions、TriviaQA 等 5 个数据集中的 4 个上显著领先。不过在训练样本极少且高度依赖专有名词精确匹配的数据集（如 SQuAD）上，BM25 依然具备很强竞争力。
 
+![DPR 随训练样本规模增长的 Top-k 检索准确率曲线：仅约 1,000 对问答即可超越 BM25 基线](images/lecture-03/p48.webp)
+
 ### Hybrid Search 与 RRF
 
 BM25 擅长精确匹配专有名词、产品编号、错误码与罕见字面词，稠密向量检索擅长捕捉同义替换与语义改写，因此最稳健的工程方案是将两者结合做**混合检索**（Hybrid Search）。
@@ -238,11 +252,16 @@ $$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)} \qquad (\text{�
 
 **Self-RAG**（Asai et al., 2024）在词表中引入特殊的控制与自省词元（Reflection Tokens），训练单个语言模型在生成过程中自主完成“按需检索—自我评估—生成回答”的闭环：模型先生成 `Retrieve` 决定是否触发检索；读入候选段落后，依次生成 `IsRel`（段落是否相关）、`IsSup`（生成内容是否有证据支撑）与 `IsUse`（整体回答是否有用）等自省评分，在解码阶段自动过滤无关噪声并保证事实可溯源。
 
+![Self-RAG 工作流：模型通过自省词元自主决策是否检索，并并行评估片段相关性、证据支撑度与有用性](images/lecture-03/p57.webp)
+
 ### CRAG 与 Search-R1
 
 针对多步检索的鲁棒性问题，主要有两条代表性路线：
 
 - **纠错式 RAG**（CRAG, Yan et al., 2024）：引入轻量级检索评估器（Retrieval Evaluator）为召回文档的相关性置信度打分，按置信区间触发三类动作——高分（Correct）则精炼提取关键句；低分（Incorrect）则舍弃原结果并转向外部网页搜索；居中（Ambiguous）则结合两者。
+
+  ![CRAG 纠错式检索架构：依据轻量检索评估器的置信度分级触发知识精炼、外部网页搜索或混合策略](images/lecture-03/p58.webp)
+
 - **强化学习训练搜索策略**（Search-R1, Jin et al., 2025）：不依赖手工编写启发式重搜规则，而是直接在多轮搜索交互环境中，以最终答案是否正确的可验证奖励（RLVR），通过强化学习端到端优化模型的 `<think> ... <search> query </search> <information> ... </information> ... <answer>` 推理与搜索轨迹。
 
 ### 三层故障诊断

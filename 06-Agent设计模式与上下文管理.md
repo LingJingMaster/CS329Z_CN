@@ -61,6 +61,9 @@ Martin Fowler 在《企业应用架构模式》中写道：“设计模式都是
 复杂系统通常由上述五种基础模式组合而成：
 
 - **STORM**（Shao et al., 2024，斯坦福自动化维基百科长文生成系统）：融合多种工作流模式——先借助 **Orchestrator-Workers / Parallelization** 检索主题并生成多视角专家角色（Personas）；再让各视角与检索源展开多轮问答访谈（类似 **Evaluator-Optimizer** 的追问循环）；最后通过 **Prompt Chaining** 将访谈记录整理为大纲、分节草稿并合成为带引用的综述长文。
+
+  ![STORM 复合系统架构：综合运用 Prompt 链、并行化、编排器—工作者与近似评估器—优化器模式](images/lecture-06/p24.webp)
+
 - **Archon**（Saad-Falcon et al., 2024）：将生成、采样、重排（Reranker）、融合（Fuser）、验证（Critic）等推理时组件抽象为模块化图层，通过架构搜索在给定算力预算下寻找最优复合推理结构。
 
 ### ReAct
@@ -79,6 +82,8 @@ Martin Fowler 在《企业应用架构模式》中写道：“设计模式都是
 
 消融实验表明，跨轮次准确率提升的关键在于**模型提炼出的反思总结（Reflection）**，而不仅是把上次失败的原始长轨迹原样塞回上下文。
 
+![Reflexion 语言强化学习架构与算法：Actor、Evaluator、Self-Reflection 与情景记忆闭环](images/lecture-06/p38.webp)
+
 ### 自我批评的局限与 CRITIC
 
 若缺少外部环境反馈，单纯让大模型反问自己“你确定吗？请检查并修正答案”是否有效？
@@ -86,6 +91,8 @@ Martin Fowler 在《企业应用架构模式》中写道：“设计模式都是
 Huang et al.（2024）的研究指出了**无外部证据的内省自我修正**（Intrinsic Self-Correction）的局限：在没有外部工具或真实验证器提供新信息时，让模型盲目自我批评反而常导致性能下降——模型容易动摇，把原本正确的答案改为错误答案。
 
 为此，**CRITIC**（Gou et al., 2024）提出**工具交互式批评**（Tool-Interactive Critiquing）：验证器（Verifier / Critic）不再凭空挑刺，而是先调用外部工具（代码解释器运行代码、搜索引擎核查事实、计算器验算公式），拿到客观反馈后再指导模型修正。这确立了一条明确的工程准则：**自我反思必须建立在外部环境或确定性工具的真实反馈之上**。
+
+![CRITIC 工具交互式批评架构及多轮外部工具验证带来的准确率提升曲线](images/lecture-06/p42.webp)
 
 ### CodeAct
 
@@ -96,6 +103,8 @@ Huang et al.（2024）的研究指出了**无外部证据的内省自我修正**
 使用 **JSON Actions** 时，模型需逐轮调用 `get_price`、等待返回、再调 `get_tax`、再调 `convert_currency`，4 个国家乘 3 个步骤要往返十余回合，既慢又费 Token。
 
 **CodeAct**（Wang et al., 2024）的核心想法是用**可执行代码（Python）作为动作空间**：模型直接编写包含 `for country in ["USA", "Japan", "Germany", "India"]:` 循环、变量赋值与 `min()` 比较的脚本，在沙箱中一次性运行，**1 个回合内**即可算出精确结果 `Japan 904.0`。实验表明，代码动作空间不仅大幅减少交互轮数与 Token 开销，也凭借控制流表达力提升了复杂任务的成功率。
+
+![CodeAct 实证对比：以可执行代码作为动作空间在多模型上的更高成功率与更少交互轮数](images/lecture-06/p46.webp)
 
 ---
 
@@ -111,6 +120,8 @@ Huang et al.（2024）的研究指出了**无外部证据的内省自我修正**
 
 通过避免在每个中间步骤重复 Prefill 长历史，ReWOO 显著降低了 Token 开销（如在 HotpotQA 上以更少 Token 取得了更高准确率）。
 
+![ReWOO 与 Direct、CoT、ReAct 的准确率及 Token 消耗对比](images/lecture-06/p49.webp)
+
 ### LLMCompiler
 
 ReWOO 的静态计划在工具结果出乎意料、需要调整后续步骤时会受阻。**LLMCompiler**（Kim et al., 2024）借鉴编译器指令调度设计了三组件架构：
@@ -118,6 +129,8 @@ ReWOO 的静态计划在工具结果出乎意料、需要调整后续步骤时�
 1. **LLM Planner**：将请求分解为带显式依赖关系的有向无环图（DAG）任务流；
 2. **Task Fetching Unit**：实时监控依赖图，前置依赖一就绪就将对应工具调用**并发调度**（Parallel Execution）给 Executor；
 3. **Dynamic Replanning**（动态重规划）：当中间结果需要进一步探索时，将状态反馈回 Planner 动态更新后续执行图。
+
+![LLMCompiler 架构：Function Calling Planner、Task Fetching Unit 与 Executor 依赖并行调度](images/lecture-06/p50.webp)
 
 ### 现代并行调用与选型
 
@@ -140,6 +153,8 @@ ReWOO 的静态计划在工具结果出乎意料、需要调整后续步骤时�
 
 以 **OpenHands** 为代表。系统的唯一事实来源（Source of Truth）是严格追加、不可篡改的底层事件日志（Immutable Append-only Event Log），完整记录每次用户输入、模型输出与原始工具返回；每轮送给模型的 `messages` 列表并非日志本身，而是由上下文管理器（Context Manager）按当前策略**从事件日志动态投影重建**的视图。这既保证了审计与回放的完整，又允许灵活裁剪模型输入，并便于挂载外部监控钩子（Hooks）。
 
+![OpenHands 持久化事件流（Event Stream）与沙箱运行时的解耦架构](images/lecture-06/p62.webp)
+
 ### 模式二：记忆卸载（Memory Offloading）
 
 以 **MemGPT** 为代表。当某段重要信息（如中间查到的长参考资料或阶段性结论）暂时不用但后续可能还需要时，让 Agent 主动调用工具将其写入外部记忆或本地文件，随后将其从上下文窗口移除，待需要时再按需检索回读。
@@ -154,10 +169,14 @@ ReWOO 的静态计划在工具结果出乎意料、需要调整后续步骤时�
 
 JetBrains Research（2025）等研究表明，相比用 LLM 对全部历史做自然语言摘要，零模型开销的**观测屏蔽**往往更简单有效：保留历史中全部的思考（Thoughts）和工具调用指令（Actions），但将 $N$ 步之前的旧工具观测截断或替换为简短占位符（如 `[Observation from step 3 omitted (12,400 chars); key findings were used in step 4]`）。模型既记得自己做过什么，又不会被陈旧输出淹没。
 
+![三种上下文管理策略对比：原始 Agent、观测屏蔽（Observation Masking）与 LLM 摘要压缩](images/lecture-06/p67.webp)
+
 ### 模式五：上下文隔离与渐进式披露（Context Isolation & Skills）
 
 - **上下文隔离**（Context Isolation / Sub-agents）：主 Agent 遇到需翻阅大量文件或多次试错的局部子任务（如“在代码库中定位某函数定义”）时，派生拥有**独立全新上下文窗口的子智能体**（Sub-agent）执行；子智能体跑完十几步后只返回几行最终结论，中间数千 Token 的试错轨迹随子智能体销毁而消失，不会污染主上下文。
 - **渐进式披露**（Progressive Disclosure / Agent Skills）：不在初始系统提示中塞入几十份工作流手册和参考脚本，只放入每项技能（Skill）的**简短名称与一行触发说明**；仅当 Agent 判断当前任务确实需要某项技能时，才按需读取对应的 `SKILL.md` 详细指令与附属资源。
+
+![渐进式披露（Progressive Disclosure）：通过技能文件的 YAML 元数据、正文指南与脚本按需加载上下文](images/lecture-06/p70.webp)
 
 ---
 

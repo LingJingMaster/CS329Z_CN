@@ -18,6 +18,8 @@
 
 > **混合评分实践（Hybrid Grading）**：同一任务中，凡是能用代码确定性检查的硬约束（必选工具、禁止动作、关键数字）全部交由 Code Grader 一票否决；硬约束通过后再调 LLM-as-Judge 评估开放语义，并定期用小批量人工盲评校准裁判模型。
 
+![主流 Agent 基准的混合评分实践分布：展示 SWE-bench、τ-bench、OSWorld、MT-Bench 等如何组合代码、人工与模型评分器](images/lecture-14/p23.webp)
+
 ### 高可靠 Judge Prompt 的五个要素
 
 LLM-as-Judge 噪点大、与人工判定脱节，往往源于让裁判打“1–10 分印象分”或未提供核查所需的工具证据。高可靠 Judge Prompt（可对照 `cs329z_hw1/simulation/judge.py`）应包含五项要素：
@@ -30,6 +32,8 @@ LLM-as-Judge 噪点大、与人工判定脱节，往往源于让裁判打“1–
 
 ### 四大固有偏差与消解方法（Known Biases）
 
+![MT-Bench 裁判模型位置偏差实证（Zheng et al., 2023）：对比 GPT-4、Claude-v1 与 GPT-3.5 在交换候选顺序后的一致率与首位偏向](images/lecture-14/p47.webp)
+
 Zheng et al.（2023）在 **MT-Bench 与 Chatbot Arena** 中归纳了 LLM-as-Judge 的四类常见偏差及对应工程解法：
 
 - **位置偏差**（Position Bias）：成对比较（A vs. B）时倾向判第一个位置获胜。**解法**：强制做**双向位置交换**（Position Swapping，先评 `(A, B)` 再评 `(B, A)`），仅当两次结果一致指向同一方才计胜，否则记平局（Tie）。
@@ -39,7 +43,11 @@ Zheng et al.（2023）在 **MT-Bench 与 Chatbot Arena** 中归纳了 LLM-as-Jud
 
 此外，**AutoMetrics**（Ryan et al., 2026）与 **AutoLibra**（Zhu et al., 2026）进一步探索了从少量人类反馈中自动归纳、生成并优化细粒度 Rubric 与复合评价指标。
 
+![AutoMetrics 自动评估器构建流水线：从指标库检索、生成候选 LLM 裁判并基于少量人类评分回归加权组合](images/lecture-14/p80.webp)
+
 ### Pointwise vs. Pairwise
+
+![单点评分（Pointwise）与成对比较（Pairwise）机制对比示意图](images/lecture-14/p52.webp)
 
 - **Pointwise（单点评分）**：对照固定 Rubric 逐项判 `PASS / FAIL`。拥有绝对且稳定的标尺，计算复杂度随被测版本数呈线性 $O(N)$，适合日常回归测试、CI 门禁及有客观对错标准的任务。
 - **Pairwise（成对比较）**：并列展示 A、B 两个系统的输出判断优劣（或平局），常用于计算 Elo / Bradley-Terry 榜单得分（如 Chatbot Arena）。对文风、体验等主观质量更敏感，但结果依赖参照对手（Opponent-dependent），且两两比较成本随版本数呈二次增长。
@@ -49,6 +57,8 @@ Zheng et al.（2023）在 **MT-Bench 与 Chatbot Arena** 中归纳了 LLM-as-Jud
 ## 2. 非确定性指标与 Evaluation Harness
 
 ### $\text{pass}@k$：衡量能力上限
+
+![pass@k 无偏估计公式与 5 次试验抽样组合图解（至少成功 1 次的概率，衡量能力上限）](images/lecture-14/p85.webp)
 
 由于解码与环境交互存在随机性，同一任务独立运行 $n$ 次试验（Trials），其中 $c$ 次成功（$0 \le c \le n$）。**$\text{pass}@k$** 回答：“允许尝试 $k$ 次（$k \le n$），**至少成功 1 次**的概率是多少？”
 
@@ -60,11 +70,15 @@ $$\text{pass}@k = 1 - \frac{\binom{n - c}{k}}{\binom{n}{k}}$$
 
 ### $\text{pass}^k$：衡量生产可靠性
 
+![pass^k 组合公式与 5 次试验抽样图解（连续 k 次全部成功的概率，衡量生产可靠性）](images/lecture-14/p86.webp)
+
 在直接面向用户的生产场景中，往往没有外部验证器兜底，每次请求都期望一次成功。Yao et al.（$\tau$-bench）提出的 **$\text{pass}^k$** 回答：“连续独立执行 $k$ 次，**全部成功**的概率是多少？”
 
 $$\text{pass}^k = \frac{\binom{c}{k}}{\binom{n}{k}} \approx \left(\frac{c}{n}\right)^k$$
 
 随 $k$ 增大，$\text{pass}^k$ 呈指数衰减。例如单次通过率 $\text{pass}@1 = 80\%$ 的 Agent，其 $\text{pass}@5 \approx 99.97\%$，但 $\text{pass}^5 = 0.8^5 \approx 32.8\%$——连续使用 5 次有超过三分之二概率至少失败一次。同时汇报 $\text{pass}@k$ 与 $\text{pass}^k$，才能看清系统是演示原型还是可靠的生产系统。
+
+![为何不能仅汇报平均通过率：Agent A 与 Agent B 均位列 50% 均值，但 pass@2（83% vs 50%）与 pass^2（17% vs 50%）揭示截然不同的生产可靠性](images/lecture-14/p87.webp)
 
 ### Evaluation Harness 的设计要点
 
