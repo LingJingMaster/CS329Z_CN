@@ -99,3 +99,23 @@ Shao et al.（2024）在 **PrivacyLens** 中将其归纳为**情境完整性**�
 
 - **能力阈值与分级防护**（Anthropic Responsible Scaling Policy）：随着模型在自主编码、网络安全与长程规划上越过更高能力阈值，同步升级沙箱隔离等级、红队审计强度与监控熔断机制；
 - **责任边界与可审计性**：明确界定自主执行授权范围，保留不可篡改的审计日志（Audit Logs），并配备一键暂停或回滚状态的紧急熔断开关（Kill Switch）。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Shao et al. "PrivacyLens: Evaluating Privacy Norm Awareness of LMs in Action." NeurIPS D&B (2024).](https://arxiv.org/abs/2409.00138)
+  导读：基于情境完整性（Contextual Integrity）框架理解“有权限读取≠有理由对外披露”，看评测数据如何揭示模型在静态问答与真实多步工具行动间的隐私规范落差。
+- [Zhang & Yang. "Searching for Privacy Risks in LLM Agents via Simulation." arXiv (2025).](https://arxiv.org/abs/2508.10880)
+  导读：了解如何通过多轮交互仿真系统性地发掘 Agent 的隐蔽隐私泄露路径，观察对手如何经由看似无害的渐进式对话试探诱导智能体吐露敏感信息。
+- [Li. "Agentic LLMs as Powerful Deanonymizers." arXiv (2026).](https://arxiv.org/abs/2601.05918)
+  导读：审视工具增强型 Agent 在隐私攻防中的新威胁面——具备搜索与推理能力的智能体可跨多数据源自动关联零散线索，大幅降低大规模去匿名化攻击的门槛。
+
+### 延伸阅读（Additional Readings）
+
+- [Wen et al. "Contextualized Privacy Defense for LLM Agents." arXiv (2026).](https://arxiv.org/abs/2603.02983)
+  导读：学习面向多步工具调用的情境化隐私防御方案，理解如何在数据进入上下文或外发执行前结合当前任务目的与接收方身份动态裁剪无关敏感字段。
+- [OpenAI. "Understanding Prompt Injections: A Frontier Security Challenge." (2025).](https://openai.com/index/prompt-injections/)
+  导读：厘清直接与间接提示注入为何是语言模型架构层面的前沿安全难题，理解为何必须依靠指令层级、权限隔离与纵深防御而非单纯靠提示词规避风险。
+- [Anthropic. "Anthropic's Responsible Scaling Policy." (2023).](https://www.anthropic.com/news/anthropics-responsible-scaling-policy)
+  导读：了解面向前沿 AI 系统的负责任扩展治理框架（ASL 分级），思考当 Agent 自主能力跨过关键风险阈值时，如何配套升级红队审计、沙箱隔离与安全熔断机制。

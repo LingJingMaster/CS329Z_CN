@@ -254,3 +254,14 @@ $$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)} \qquad (\text{�
 | **检索端**（Retrieval-side） | 1. 召回上限（Recall Ceiling）<br>2. 索引过期（Stale Index）<br>3. 权限越界（Permission Leak） | 关键证据不在返回的 Top-$k$ 中；文档已更新但旧向量未刷新；检索出当前用户无权查看的机密文档。 | 单独评测检索器的 $\text{Recall}@k$；采用 BM25 + 稠密向量的 RRF 混合检索；在索引层强制绑定文档 ACL 权限过滤与版本时间戳。 |
 | **阅读端**（Reader-side） | 1. 中间迷失（Lost in the Middle）<br>2. 相似干扰（Distraction）<br>3. 证据冲突（Evidence Conflict） | 正确文档虽在 Top-$k$ 中，但位于长上下文中部被忽略；被字面相似但对象不同的干扰文档误导；新旧政策同时进入上下文引发混淆。 | 引入 Reranker 缩减送入 LLM 的文档数并将高置信文档置于首尾；切块中显式保留文档发布日期与生效状态（Contextual Retrieval）。 |
 | **循环端**（Loop-side） | 1. 误差累积（Compounding Error）<br>2. 缺乏终止规则（No Stopping Rule）<br>3. 提示注入（Prompt Injection） | 第一跳抽错实体导致后续检索全偏；反复用相同关键词死循环耗尽预算；被检索文档夹带的恶意指令劫持。 | 强制设定最大搜索步数（如 `max_searches=3`）与重复查询拦截；对检索出的外部文本做严格的上下文边界隔离，仅将其视为不可信证据。 |
+
+---
+
+## 原课程阅读清单与导读
+
+- [Lewis et al. "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks." NeurIPS (2020).](https://arxiv.org/abs/2005.11401)
+  导读：理解原始 RAG 将检索文档视作潜变量的概率生成框架（RAG-Sequence 与 RAG-Token），厘清参数化记忆与非参数化外部知识库协同工作的基本范式。
+- [Karpukhin et al. "Dense Passage Retrieval for Open-Domain Question Answering." EMNLP (2020).](https://arxiv.org/abs/2004.04906)
+  导读：掌握双编码器（Bi-Encoder）稠密检索与批内负采样（In-batch Negatives）的对比学习训练方法，理解语义向量检索如何弥补 BM25 词面精确匹配的语义鸿沟。
+- [Khattab & Zaharia. "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT." SIGIR (2020).](https://arxiv.org/abs/2004.12832)
+  导读：学习词元级多向量表示与延迟交互（Late Interaction / MaxSim）机制，理解 ColBERT 如何在保留交叉编码器细粒度匹配精度的同时，实现可离线索引的高速检索。

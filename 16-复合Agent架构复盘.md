@@ -27,3 +27,12 @@
 3. **检查工具契约与执行层**（Did the Tool Call Succeed?）：检查是否存在 JSON 截断、参数类型不匹配，或工具返回不透明错误码导致模型在同一失败命令上死循环重试。
 4. **检查长程状态与记忆层**（Did Context Drift or Conflict Occur?）：在 10 轮以上的长任务中，检查 Compaction 摘要是否丢掉了初期用户硬约束，或跨会话记忆是否同时召回了相互矛盾的新旧事实。
 5. **检查安全与人机边界**（Did it Violate Policy or Act Without Clarifying?）：检查 Agent 是否在需求模糊时盲目猜测而非调用 `ask_user`，或是否被外部文档中的间接提示注入劫持了执行方向。
+
+---
+
+## 原课程阅读清单与导读
+
+> 说明：CS329Z 官方课程表中未提供独立幻灯片的两场客座专题课分别为 Week 8 *Fireside Chat with Andrew Ng*（无指定阅读材料）与 Week 9 *Guest Lecture: SWE-bench*（Carlos Jimenez & Alexander Wettig），以下收录该客座专题对应的原课程阅读材料。
+
+- [Jimenez et al. "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?" ICLR (2024).](https://arxiv.org/abs/2310.06770)
+  导读：理解 SWE-bench 如何从真实开源 Python 仓库的 GitHub Issue 与 PR 中构建端到端执行评测基准，通过 `FAIL_TO_PASS` 与 `PASS_TO_PASS` 单元测试严格检验复合编码 Agent 的真实问题解决能力。

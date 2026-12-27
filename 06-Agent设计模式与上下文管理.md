@@ -181,3 +181,21 @@ Pi 默认仅启用 4 个基础工具：**`read`（读文件）、`bash`（执行
 同样值得注意的是 Pi **刻意不内建**（Deliberately Omitted）的功能：没有内建子 Agent、没有计划模式（Plan Mode）、没有待办清单工具（To-do lists）、没有后台 Bash，甚至**没有内建权限确认弹窗**（No Permission Checks）——它直接继承启动进程的系统用户权限运行。
 
 这种克制使其轻量透明、便于通过插件定制；但也意味着在不可信输入或自动化评测场景下，开发者必须自行在外层包裹容器或操作系统沙箱（如 Docker / `sandbox-exec`）来兜底安全边界。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Yao et al. "ReAct: Synergizing Reasoning and Acting in Language Models." ICLR (2023).](https://arxiv.org/abs/2210.03629)
+  导读：理解将思维链推理（Thought）与外部动作执行（Action / Observation）交替耦合的经典循环范式，看它如何借助真实环境反馈抑制单靠内部推理产生的事实幻觉。
+- [Schluntz & Zhang. "Building Effective AI Agents." Anthropic (2024).](https://www.anthropic.com/engineering/building-effective-agents)
+  导读：厘清确定性工作流（Workflows）与自主智能体（Agents）的边界，系统掌握 Chaining、Routing、Parallelization、Orchestrator-Workers 与 Evaluator-Optimizer 五大可组合模式及“从简起步”原则。
+- [LangChain. "Context Engineering." LangChain Blog (2025).](https://www.langchain.com/blog/context-engineering-for-agents)
+  导读：梳理长周期 Agent 上下文治理的四大核心操作——写入（Write）、筛选（Select）、压缩（Compress）与隔离（Isolate），为解决上下文膨胀与注意力分散建立系统框架。
+
+### 延伸阅读（Additional Readings）
+
+- [Shinn et al. "Reflexion: Language Agents with Verbal Reinforcement Learning." NeurIPS (2023).](https://arxiv.org/abs/2303.11366)
+  导读：学习不更新模型权重、而是基于执行失败信号生成自然语言自我反思并写入情景记忆缓冲的“语言强化学习”机制，理解多轮试错中如何通过语义反思加速收敛。
+- [Wang et al. "Executable Code Actions Elicit Better LLM Agents." ICML (2024).](https://arxiv.org/abs/2402.01030)
+  导读：对比 JSON 工具调用与 CodeAct 范式，理解让 Agent 直接生成可执行 Python 代码作为统一动作空间为何能天然支持循环、分支、变量状态复用与第三方库组合。

@@ -88,3 +88,19 @@ Anthropic 在 *Demystifying Evals for AI Agents*（Grace et al., 2026）中总�
 - **Step 6：亲眼阅读完整运行轨迹**（Check the transcripts）：切忌只看终端打印的总分百分比；每次评测后抽样逐行阅读原始 Transcript，常能发现“做对却被死板 Grader 误杀”或“误打误撞骗过 Grader”的问题。
 - **Step 7：监控基准饱和并持续升级**（Monitor for saturation）：当通过率逼近天花板（或 $\text{pass}@1$ 很高但用户仍在报错）时，补充更具挑战性的长尾、多步与对抗任务，并转向考察更严苛的 $\text{pass}^k$。
 - **Step 8：将评测集作为长期工程资产维护**（Maintain the eval suite openly over time）：建立版本管理与 CI 守护，让研发、产品与安全团队持续补充新发现的边界案例。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Grace et al. "Demystifying Evals for AI Agents." Anthropic (2026).](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+  导读：系统掌握 Anthropic 从零落地 Agent 评测体系的工程指南——包括三类评分器组合、非确定性指标选择、从 20–50 道真实任务起步的八步路线图，以及亲眼审查原始运行轨迹的关键习惯。
+- [Zheng et al. "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena." NeurIPS (2023).](https://arxiv.org/abs/2306.05685)
+  导读：了解 LLM-as-Judge 范式的奠基性研究，重点掌握位置偏差、冗长偏差、自我增强偏差与推理盲区四大固有缺陷的实证表现，以及双向位置交换、参考答案锚定等消解手段。
+- [Ryan et al. "AutoMetrics: Approximate Human Judgements with Automatically Generated Evaluators." ICLR (2026).](https://arxiv.org/abs/2512.17267)
+  导读：探索如何根据任务描述与少量人类评分示例自动生成、筛选并回归组合多维 LLM 评估器，以更低人工标注成本逼近领域专家的细粒度判断。
+
+### 延伸阅读（Additional Readings）
+
+- [Zhu et al. "AutoLibra: Agent Metric Induction from Open-Ended Human Feedback." ICLR (2026).](https://openreview.net/forum?id=4BjGVZ7Bxn)
+  导读：学习如何从开放式、非结构化的人类自然语言反馈中自动归纳出可量化、细粒度的 Agent 行为评估维度与 Rubric，并反哺迭代优化系统表现。

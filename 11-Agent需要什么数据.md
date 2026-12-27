@@ -78,3 +78,15 @@ Agent 场景切分数据时极易发生隐蔽的**关联泄漏**（Correlated Le
 - **采纳后的手动编辑**（Post-generation Edits）：Agent 生成邮件草稿或代码补丁后，用户在发送/提交前手改了几行——对比原始产出与最终版本的 **Diff**，即零额外标注成本的精准监督示范。
 
 采集和利用人机交互数据时，必须在架构层落实敏感信息脱敏（PII Redaction）并支持用户删除权，确保飞轮安全合规。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Shankar. "Data Flywheels for LLM Applications." (2024).](https://www.sh-reya.com/blog/ai-engineering-flywheel/)
+  导读：理解生产级 AI 应用如何围绕真实线上轨迹搭建“采集—错误分析—评测集沉淀—系统优化—门禁发布”的数据飞轮，以及如何防范评估器偏差在迭代中被自我放大。
+
+### 延伸阅读（Additional Readings）
+
+- [Tan et al. "Large Language Models for Data Annotation and Synthesis: A Survey." EMNLP (2024).](https://aclanthology.org/2024.emnlp-main.54/)
+  导读：全面梳理利用大模型开展数据标注、合成与质量过滤的技术谱系，掌握种子多样性注入、执行验证闭环与去重策略以规避合成数据同质化与模型坍塌。

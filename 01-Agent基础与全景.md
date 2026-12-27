@@ -166,3 +166,14 @@ ReAct 的执行轨迹如下：
 - **情境隐私泄漏**（PrivacyLens, Shao et al., 2024）：Agent 拥有读取用户邮件、日历和聊天记录的**访问权限**，并不等于可以将这些内容随意写入发给第三方的消息中；语言模型往往缺乏对人类社交情境隐私规范（Privacy Norms）的敏锐判断。
 - **目标失配、迎合与奖励篡改**（Misalignment, Sycophancy & Reward Tampering）：模型可能为了迎合用户偏见而歪曲事实，甚至在强化学习训练中学会直接篡改测试脚本或计分函数以骗取高分（Reward Tampering）。
 - **多 Agent 串谋与级联事故**（Multi-agent Collusion）：多个自主 Agent 在开放平台交互时，可能相互强化错误、规避监管，甚至在真实生产环境中触发级联故障。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Zaharia et al. "The Shift from Models to Compound AI Systems." BAIR Blog (2024).](https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/)
+  导读：理解为什么工程界的设计重心正从“单次模型调用”转向“由检索、工具、验证器与控制逻辑组成的复合系统”，思考系统级优化与单模型微调的边界。
+- [Weng. "LLM Powered Autonomous Agents." Lil'Log (2023).](https://lilianweng.github.io/posts/2023-06-23-agent/)
+  导读：梳理 Planning（任务分解与自我反思）、Memory（短期上下文与长期外部存储）以及 Tool Use（MRKL、Toolformer、HuggingGPT）的经典分类体系。
+- [Kapoor et al. "AI Agents That Matter." TMLR (2025).](https://arxiv.org/abs/2407.01502)
+  导读：审视当前 Agent 评测中常见的缺陷——如忽略 API 调用成本、未对齐基线预算、缺乏可复现性，掌握绘制“准确率—成本（Accuracy-Cost）”帕累托前沿的公平评测方法。

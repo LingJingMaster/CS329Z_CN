@@ -73,3 +73,17 @@ $$P(\text{Need}) \cdot U_{\text{help}} > \bigl(1 - P(\text{Need})\bigr) \cdot C_
 | **Level 3：自主执行并留痕**<br>（Autonomous Action + Log） | 置信度极高、**操作完全可逆**且用户已预先授权该类规则 | 自动归档、打标签或启动本地构建，在活动日志留存一键回滚记录 | 仅限预授权低风险可逆操作 |
 
 评测主动式 Agent 时，不能只拿正样本测试“有没有主动提醒”。合格基准必须包含大量**应当保持安静的日常流水样本**，同时衡量**精确率**（Precision，发出的提醒中有多少被真正采纳）、**召回率**（Recall，关键事件捕获比例），以及用户拒绝建议后的静默退避能力（避免刚被拒绝几分钟后换个花样再次打扰）。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Shaikh et al. "Creating General User Models from Computer Use." UIST (2025).](https://arxiv.org/abs/2505.10831)
+  导读：学习通用用户模型（GUM）如何从日常多模态计算机交互流中自动提炼带置信度的结构化用户命题，并跨应用为下游主动式 Agent 提供可审计、可修正的个性化上下文。
+
+### 延伸阅读（Additional Readings）
+
+- [Shaikh et al. "Learning Next Action Predictors from Human-Computer Interaction." arXiv (2026).](https://arxiv.org/abs/2603.05923)
+  导读：理解基于人机交互历史序列建模“下一步动作预测（Next Action Prediction）”的方法，区分意图先验预测与上层主动介入决策边界，思考如何借此支撑低打扰的主动辅助。
+- [Steinberger. "OpenClaw: Open-source proactive AI agent." (2025).](https://github.com/openclaw/openclaw)
+  导读：结合开源项目架构，拆解常驻网关、定时心跳轮询（无事返回 `NO_REPLY` 静默）、本地 Markdown 身份记忆文件与夜间后台整理如何拼装出轻量级 7×24 小时主动个人助手。

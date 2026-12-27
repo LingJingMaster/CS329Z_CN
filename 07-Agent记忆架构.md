@@ -172,3 +172,14 @@ Chen et al.（2024）指出，无记忆系统中一次间接提示注入（如�
 
 - **跨情境隐私泄露**（Shao et al., 2025 / PrivacyLens）：用户在私聊中透露的健康状况、薪资或住址被存入长期记忆；几天后让 Agent 给外部客户回商务邮件时，Agent 检索出这些私人信息并写入外发邮件。
 - **过度使用记忆**（Over-personalization, Hu et al., 2026）：模型容易出现“只要上下文里检索出了某条记忆，就硬要在回答里用上”的倾向——例如用户上周提过喜欢猫咪，今天问一道数据库 SQL 优化题，模型却在代码注释里塞满猫咪比喻。解决思路既包括更精准的相关性过滤，也包括训练模型**主动忽略进入上下文但与当前任务无关的记忆**，同时为用户提供查看、编辑与一键清除记忆的透明控制权。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Sumers et al. "Cognitive Architectures for Language Agents." TMLR (2024).](https://arxiv.org/abs/2309.02427)
+  导读：通过 CoALA 认知架构框架，系统区分工作记忆（Working）与三类长期记忆（情景 Episodic、语义 Semantic、程序性 Procedural），建立设计语言 Agent 记忆与决策循环的统一术语体系。
+- [Packer et al. "MemGPT: Towards LLMs as Operating Systems." arXiv (2023).](https://arxiv.org/abs/2310.08560)
+  导读：借鉴操作系统虚拟内存分层思想，理解 Agent 如何通过自主调用内存读写函数在主上下文（Main Context）与外部归档存储（External Context）之间动态换入换出，突破固定窗口限制。
+- [Park et al. "Generative Agents: Interactive Simulacra of Human Behavior." UIST (2023).](https://arxiv.org/abs/2304.03442)
+  导读：剖析“记忆流（Memory Stream）+ 时效/重要性/相关性综合检索 + 周期性反思整合（Reflection）”的经典架构，理解原始观测如何被提炼为高层抽象洞见并驱动长期连贯规划。

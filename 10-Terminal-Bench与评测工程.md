@@ -219,3 +219,12 @@ Harbor 通过**跨信任域隔离**（Environment Isolation）从物理层杜绝
 | **Patch**（补丁版本） | $(x, y, z+1)$ | 既不影响 Agent 行为也不改变评分结果（更新 README、修 `solve.sh` 偶发问题、锁死浮动镜像版本、改无歧义拼写错误） | **直接复用**（`Reuse`）：沿用已有评测成绩 |
 
 为支撑版本演进与科学审计，排行榜每一条成绩都应附带**完整原始凭证**（Full Receipts for Every Row）——公开每次 Trial 的完整轨迹（Trajectory）、容器日志（Logs）、最终产出（Artifacts）与逐项得分（Rewards），确保任何人均可核查与重评。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Terminal-Bench project site (leaderboard, tasks, and harness).](https://www.tbench.ai/)
+  导读：浏览 Terminal-Bench 官方任务库、排行榜与 Harbor 评测底座文档，直观感受真实命令行任务的多样性、容器化任务目录结构以及不同模型与脚手架组合的实测差距。
+- [Merrill et al. "Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces." ICLR (2026).](https://arxiv.org/abs/2601.11868)
+  导读：系统了解终端环境作为通用 Agent 评测沙箱的设计哲学，掌握“规格即评测”、确定性后置状态验证器、六层任务质量审查与语义化版本维护等评测工程方法论。

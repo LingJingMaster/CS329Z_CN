@@ -75,3 +75,19 @@
 
 - **从写代码转向写规格与测试**（Spec & Test Engineering）：代码生成速度大幅提升后，瓶颈转移到如何用无歧义规格说明与严密测试套件防止引入隐蔽架构债与安全漏洞。
 - **代码审查与人类心智模型同步**（Code Review & Mental Model）：若 Agent 一夜生成 5,000 行能过测试但人类从未读过的代码，后续可维护性与事故责任如何界定？支持高可读性分解、小步提交与可验证不变量的协作范式仍是核心探索方向。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Yang et al. "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering." NeurIPS (2024).](https://arxiv.org/abs/2405.15793)
+  导读：重点体会“智能体—计算机接口（ACI）”的设计理念——通过滑动窗口查看器、内置语法检查的受控编辑与高信噪比搜索命令，把裸终端改造成贴合语言模型认知特点的高效编程环境。
+- [Wang et al. "OpenHands: An Open Platform for AI Software Developers." ICLR (2025).](https://arxiv.org/abs/2407.16741)
+  导读：剖析开源软件工程 Agent 平台 OpenHands 的事件流架构与容器化沙箱设计，看其如何将 Bash、Jupyter CodeAct、浏览器与多智能体委派统一到可扩展的运行时底座中。
+
+### 延伸阅读（Additional Readings）
+
+- [Anthropic. "Claude Code: Best Practices for Agentic Coding." (2025).](https://www.anthropic.com/engineering/claude-code-best-practices)
+  导读：汲取终端原生编程 Agent 的一线工程实践——善用项目级持久指令（`CLAUDE.md`）、先规划后编码工作流、测试驱动迭代、子智能体上下文隔离与分层权限人机共驾。
+- [Young. "Effective Harnesses for Long-Running Agents." Anthropic (2025).](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
+  导读：掌握跨多上下文窗口的长周期开发交接模式——通过初始化智能体（Initializer）与增量编码智能体分工，配合功能清单、进度日志与原子 Git 提交保障大型工程持续稳步推进。

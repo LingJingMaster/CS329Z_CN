@@ -211,3 +211,14 @@ Carlini（2026）展示了**使用去中心化多 Agent 团队从零构建可编
 2. **Git Worktree 隔离 + 强制合并前测试**：各 Agent 在独立目录开发，必须通过测试套件才允许合并回主仓库；
 3. **职能专业化**：除实现编译特性的主力 Agent 外，还细分负责合并与去重、性能优化、精简报错信息及维护文档的专职 Agent；
 4. **面向 LLM 的测试与环境**：大幅压缩测试耗时，输出带关键词标签的精简错误日志以便用 `grep` 快速定位，避免长日志撑爆上下文；同步维护 `README.md` 与进度文档，让新启动的无状态 Agent 能迅速理解全局并接手。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Wu et al. "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation." COLM (2024).](https://arxiv.org/abs/2308.08155)
+  导读：理解将复杂任务抽象为“可定制、可对话多智能体协作（Multi-Agent Conversation）”的编程范式，观察代码执行器、规划者与人类代理如何通过统一消息接口协同工作。
+- [Cemri et al. "Why Do Multi-Agent LLM Systems Fail?" NeurIPS Datasets & Benchmarks (2025).](https://arxiv.org/abs/2503.13657)
+  导读：研读基于大量真实失败轨迹构建的 MAST 故障分类体系，剖析系统规格不清、角色越界、智能体间信息失配与验证缺失三大类高频失效模式，避免盲目堆叠多角色。
+- [Kim et al. "Towards a Science of Scaling Agent Systems." arXiv (2025).](https://arxiv.org/abs/2512.08296)
+  导读：学习以控制变量实验量化多智能体扩展规律的方法，理解为何在强顺序依赖任务上同等预算的单 Agent 往往优于多 Agent，以及任务可分解性与协调开销的定量边界。

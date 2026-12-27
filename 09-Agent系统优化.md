@@ -191,3 +191,14 @@ Soylu et al.（2024）在 **BetterTogether** 中证明，提示优化与权重�
   - 提示词优化已遇明显瓶颈，仍无法稳定掌握复杂领域工具逻辑或多步推理；
   - 需要把“长提示 + 昂贵大模型”的方案蒸馏进轻量开源小模型，以降低高并发延迟与 Token 成本；
   - 已积累数千条以上经验证的高质量轨迹，或具备可大规模自动采样的可验证强化学习环境（RLVR）。
+
+---
+
+## 原课程阅读清单与导读
+
+- [Agrawal et al. "GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning." ICLR (2026).](https://arxiv.org/abs/2507.19457)
+  导读：掌握将诊断性自然语言反思变异与帕累托前沿进化选择结合的 GEPA 算法，理解为何在样本受限场景下直接对轨迹做反思式提示演化能以更低采样成本超越强化学习微调。
+- [Opsahl-Ong et al. "Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs." EMNLP (2024).](https://arxiv.org/abs/2406.11695)
+  导读：深入理解 DSPy 核心优化器 MIPROv2 的联合搜索机制——如何利用贝叶斯优化在多阶段复合程序中协同优化系统指令（Instructions）与自举少样本示范（Demonstrations）。
+- [Shao et al. "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models." arXiv (2024).](https://arxiv.org/abs/2402.03300)
+  导读：重点精读群体相对策略优化（GRPO）算法，理解它如何以组内多次采样的相对奖励均值替代独立的 Critic 价值网络，大幅降低可验证任务（RLVR）强化学习训练的显存与算力门槛。
